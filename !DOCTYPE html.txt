@@ -138,11 +138,12 @@
       resultEl.textContent = "Converting...";
 
       try {
-        const res = await fetch(`https://api.exchangerate.host/convert?from=${from}&to=${to}`);
         const data = await res.json();
-        if (!data.result) throw new Error("No result");
-        const converted = (amount * data.result).toFixed(2);
+        if (!data.rates || !data.rates[to]) throw new Error("Rate not found");
+        const rate = data.rates[to];
+        const converted = (amount * rate).toFixed(2);
         resultEl.textContent = `${amount} ${from} = ${converted} ${to}`;
+
       } catch (err) {
         resultEl.textContent = "Error fetching rate.";
       }
