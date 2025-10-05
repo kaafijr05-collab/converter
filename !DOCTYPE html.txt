@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Currency Converter</title>
+  <style>
+    body {
+      background: #f9f9f9;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .converter {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 20px;
+      width: 320px;
+    }
+    .converter h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 1.2em;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      text-align: right;
+      margin-bottom: 15px;
+    }
+    .select-box {
+      display: flex;
+      align-items: center;
+      background: #f3f3f3;
+      border-radius: 8px;
+      margin: 8px 0;
+      padding: 5px;
+    }
+    .select-box img {
+      width: 25px;
+      margin-right: 10px;
+      border-radius: 4px;
+    }
+    select {
+      border: none;
+      background: transparent;
+      font-size: 1em;
+      width: 100%;
+      outline: none;
+    }
+    button {
+      width: 100%;
+      background: #0d1b4c;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #1d2f7d;
+    }
+    #result {
+      text-align: center;
+      font-weight: bold;
+      font-size: 1.1em;
+      margin-top: 15px;
+      color: #0d1b4c;
+    }
+  </style>
+</head>
+<body>
+  <div class="converter">
+    <h2>Currency Converter</h2>
+    <input type="number" id="amount" value="1.00" min="0" />
+
+    <div class="select-box">
+      <img id="fromFlag" src="https://flagcdn.com/w40/eu.png">
+      <select id="from">
+        <option value="EUR" data-flag="eu">EUR - Euro</option>
+        <option value="USD" data-flag="us">USD - U.S. Dollar</option>
+        <option value="GBP" data-flag="gb">GBP - British Pound</option>
+        <option value="INR" data-flag="in">INR - Indian Rupee</option>
+        <option value="JPY" data-flag="jp">JPY - Japanese Yen</option>
+        <option value="KES" data-flag="ke">KES - Kenyan Shilling</option>
+      </select>
+    </div>
+
+    <div class="select-box">
+      <img id="toFlag" src="https://flagcdn.com/w40/us.png">
+      <select id="to">
+        <option value="USD" data-flag="us">USD - U.S. Dollar</option>
+        <option value="EUR" data-flag="eu">EUR - Euro</option>
+        <option value="GBP" data-flag="gb">GBP - British Pound</option>
+        <option value="INR" data-flag="in">INR - Indian Rupee</option>
+        <option value="JPY" data-flag="jp">JPY - Japanese Yen</option>
+        <option value="KES" data-flag="ke">KES - Kenyan Shilling</option>
+      </select>
+    </div>
+
+    <button onclick="convert()">Convert</button>
+    <div id="result">Waiting for input...</div>
+  </div>
+
+  <script>
+    const fromSelect = document.getElementById("from");
+    const toSelect = document.getElementById("to");
+    const fromFlag = document.getElementById("fromFlag");
+    const toFlag = document.getElementById("toFlag");
+
+    fromSelect.addEventListener("change", () => {
+      const flag = fromSelect.selectedOptions[0].dataset.flag;
+      fromFlag.src = `https://flagcdn.com/w40/${flag}.png`;
+    });
+    toSelect.addEventListener("change", () => {
+      const flag = toSelect.selectedOptions[0].dataset.flag;
+      toFlag.src = `https://flagcdn.com/w40/${flag}.png`;
+    });
+
+    async function convert() {
+      const amount = parseFloat(document.getElementById("amount").value);
+      const from = fromSelect.value;
+      const to = toSelect.value;
+      const resultEl = document.getElementById("result");
+
+      if (isNaN(amount) || amount <= 0) {
+        resultEl.textContent = "Invalid Input";
+        return;
+      }
+
+      resultEl.textContent = "Converting...";
+
+      try {
+        const res = await fetch(`https://api.exchangerate.host/convert?from=${from}&to=${to}`);
+        const data = await res.json();
+        if (!data.result) throw new Error("No result");
+        const converted = (amount * data.result).toFixed(2);
+        resultEl.textContent = `${amount} ${from} = ${converted} ${to}`;
+      } catch (err) {
+        resultEl.textContent = "Error fetching rate.";
+      }
+    }
+  </script>
+</body>
+</html>
